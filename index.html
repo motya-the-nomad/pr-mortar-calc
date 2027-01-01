@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<!--
+Base calculator notice:
+This is based on pr-am (Project Reality Artillery Map, v1.0.11) by Xembie
+(xembot@gmail.com), originally distributed under the MIT License.
+Copyright (c) Xembie (IGN Darren).
+
+Header of the original script and its readme.txt:
+Project Reality BF2 Artillery Map
+2017/2/21
+Created by Xembie (IGN Darren)
+
+Link to original forum post:
+https://forum.realitymod.org/viewtopic.php?t=144449
+
+Link to pr-am package:
+https://pypi.org/project/pr-am/
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+This page was made by S0pr0mmat(motya_the_nomad) 
+motyathenomad.official@gmail.com using various LLMs.
+This page: free to use, copy, and tweak as you like, AS IS (no warranty).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Project Reality Artillery Map</title>
+<style>
+  :root { --ui: 1; }   /* UI scale, changed from the settings panel */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 14px/1.3 "Segoe UI", Arial, sans-serif; }
+  [hidden] { display: none !important; }
+
+  #start {
+    height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    background: #2b2b2b; color: #ddd;
+  }
+  #start button { font-size: 18px; padding: 12px 32px; cursor: pointer; }
+  #status { min-height: 1.3em; color: #f0a0a0; }
+
+  #viewer { height: 100%; display: flex; flex-direction: column; background: #808080; }
+  #bar {
+    display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: calc(8px * var(--ui));
+    background: #fff; padding: 0 calc(8px * var(--ui)); height: calc(36px * var(--ui)); flex: none;
+    font-size: calc(14px * var(--ui)); white-space: nowrap; overflow: hidden;
+  }
+  #bar select, #bar input, #bar button { font: inherit; }
+  #controls { grid-column: 2; display: flex; justify-content: center; align-items: center; gap: calc(12px * var(--ui)); min-width: 0; }
+  #buttons { grid-column: 3; justify-self: end; display: flex; gap: calc(4px * var(--ui)); }
+  .icon {
+    width: calc(28px * var(--ui)); height: calc(28px * var(--ui)); padding: calc(3px * var(--ui));
+    cursor: pointer; color: #333; background: none; border: 1px solid transparent; border-radius: 0;
+  }
+  .icon:hover { background: #e8e8e8; border-color: #888; }
+  .icon svg { display: block; width: 100%; height: 100%; }
+  .page { position: fixed; inset: 0; background: #808080; z-index: 10; }
+  .back { margin: 8px; padding: 4px 16px; cursor: pointer; }
+
+  /* Settings panel: slides in from the right, below the top bar */
+  #main { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+  #panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: calc(240px * var(--ui)); max-width: 100%;
+    overflow-y: auto; padding: calc(12px * var(--ui)); background: #3a3a3a; color: #eee;
+    font-size: calc(14px * var(--ui)); border-left: 2px solid #222;
+    transform: translateX(100%); visibility: hidden; transition: transform .2s, visibility .2s;
+  }
+  #panel.open { transform: none; visibility: visible; }
+  #panel button {
+    font: inherit; cursor: pointer; color: #000; background: #ece9d8;
+    border: 2px outset #fff; border-radius: 0;
+  }
+  #panel button:active { border-style: inset; }
+  #panel button:disabled { color: #999; cursor: default; }
+  #closePanel { width: 100%; padding: calc(4px * var(--ui)); }
+  .option { margin-top: calc(18px * var(--ui)); }
+  .check { display: flex; align-items: center; gap: calc(8px * var(--ui)); margin-top: calc(22px * var(--ui)); cursor: pointer; }
+  .check input { width: calc(16px * var(--ui)); height: calc(16px * var(--ui)); margin: 0; }
+  .check + .option { margin-top: calc(8px * var(--ui)); }
+  .title { display: flex; justify-content: space-between; margin-bottom: calc(6px * var(--ui)); }
+  .slider { display: flex; align-items: center; gap: calc(6px * var(--ui)); }
+  .slider button { width: calc(28px * var(--ui)); height: calc(28px * var(--ui)); padding: 0; flex: none; }
+  .slider input { flex: 1; min-width: 0; margin: 0; cursor: pointer; }
+  #left, #info { color: blue; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #info { flex-shrink: 0; max-width: 100%; display: flex; gap: 0 .4em; }
+  #info > span { white-space: nowrap; }
+  #info > .msg { white-space: normal; }
+  #info:empty { display: none; }
+  #offset.invalid { background: #ffc8c8; outline: 2px solid red; }
+  #offset { width: 80px; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #square { position: absolute; user-select: none; cursor: crosshair; }   /* the cursor image is set by the script */
+  #square img, #square svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #square img { pointer-events: none; }
+  #square svg { overflow: visible; pointer-events: none; }
+
+  html, body { overscroll-behavior: none; }   /* no accidental pull-to-refresh */
+  .mobile-only { display: none; }
+
+  /* ---------- Mobile mode (class is set from (hover: none) and (pointer: coarse)) ---------- */
+  .mobile .desktop-only { display: none; }
+  .mobile .mobile-only { display: revert; }
+  .mobile #stage { touch-action: none; }
+  .mobile #square { -webkit-touch-callout: none; }
+  .mobile button { touch-action: manipulation; }
+
+  .mobile #bar {
+    grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "maps offset buttons" "result result result";
+    height: auto; gap: 4px 6px; padding: 4px 6px; white-space: normal;
+  }
+  .mobile #controls { display: contents; }
+  .mobile #maps { grid-area: maps; width: 100%; min-width: 0; }
+  .mobile #offsetBox { grid-area: offset; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .mobile #buttons { grid-area: buttons; }
+  /* two lines are reserved so that the map does not jump when results appear */
+  .mobile #left, .mobile #info { grid-area: result; min-height: 2.7em; line-height: 1.35; text-align: center; align-self: center; }
+  .mobile #left { white-space: normal; }
+  .mobile #info { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 .8em; }
+  /* 16px minimum stops iOS from zooming the page when a field gets focus */
+  .mobile #bar select, .mobile #bar input { font-size: max(16px, calc(14px * var(--ui))); height: max(44px, calc(32px * var(--ui))); }
+  .mobile #offset { width: calc(52px * var(--ui)); }
+  .mobile .icon, .mobile #sign { width: max(44px, calc(34px * var(--ui))); height: max(44px, calc(34px * var(--ui))); }
+  .mobile .icon { padding: 8px; }
+  .mobile #sign { padding: 0; border: 2px outset #fff; border-radius: 0; background: #ece9d8; color: #000; }
+
+  .mobile #panel { left: 0; right: auto; transform: translateX(-100%); border-left: 0; border-right: 2px solid #222; z-index: 3; }
+  .mobile #panel.open { transform: none; }
+  .mobile #panel button { min-height: 44px; }
+  .mobile #panel .slider button { width: 44px; height: 44px; }
+  .mobile #panel input[type=range] { height: 44px; }
+  .mobile .check { min-height: 44px; margin-top: 12px; }
+  .mobile .check input { width: 22px; height: 22px; }
+
+  #reticle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: none; }
+  #place { position: absolute; z-index: 2; display: none; }
+  .mobile #reticle.on { display: block; }
+  .mobile #place { display: flex; }
+  #place button {
+    width: 68px; height: 68px; padding: 8px; background: rgba(40, 40, 40, .85);
+    border: 2px outset #ddd; border-radius: 0; -webkit-tap-highlight-color: transparent;
+  }
+  #place button:active { border-style: inset; }
+  #place svg { display: block; width: 100%; height: 100%; }
+  @media (orientation: portrait) {
+    #place { left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; gap: 24px; }
+  }
+  @media (orientation: landscape) {
+    #place { left: calc(12px + env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); flex-direction: column; gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="start">
+  <div>please select map archive</div>
+  <button id="choose" type="button">Select file</button>
+  <input id="file" type="file" accept=".zip,application/zip" hidden>
+  <div id="status"></div>
+</div>
+
+<div id="viewer" hidden>
+  <div id="bar">
+    <div id="controls">
+    <select id="maps"></select>
+    <span id="left"><span class="desktop-only">Select a map. Left click to place your position. Right click to place target position.</span><span class="mobile-only">Select a map. Drag it under the crosshair, then press the mortar or target button.</span></span>
+    <span id="info"></span>
+    <div id="offsetBox">
+      <label for="offset"><span class="desktop-only">Height Offset:</span><span class="mobile-only">H. Off.</span></label>
+      <input id="offset" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
+      <button id="sign" type="button" class="mobile-only" aria-label="Change the sign of the height offset">&plusmn;</button>
+    </div>
+    </div>
+    <div id="buttons">
+      <button id="settings" class="icon" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="6.5" stroke-width="2.5"/>
+          <circle cx="12" cy="12" r="2.5" stroke-width="1.5"/>
+          <path stroke-width="3.5" d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8"/>
+        </svg>
+      </button>
+      <button id="helpButton" class="icon" type="button" title="Help" aria-label="Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9 9.2a3 3 0 1 1 4.2 2.9c-.8.4-1.2 1-1.2 1.9v.3"/>
+          <path d="M12 17.8v.1" stroke-width="2.6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div id="main">
+  <div id="stage">
+    <div id="square" hidden>
+      <img id="minimap" alt="">
+      <svg>
+        <g id="range" fill="none" visibility="hidden">
+          <ellipse stroke="black"/>
+          <ellipse stroke="white"/>
+        </g>
+        <g id="line" visibility="hidden">
+          <path class="outline" stroke="black" fill="none"/>
+          <path class="border" stroke="black" fill="none" stroke-linejoin="round"/>
+          <path class="body" stroke="white" fill="none"/>
+          <path class="heads" fill="white"/>
+        </g>
+        <circle id="source" fill="none" stroke="lime" visibility="hidden"/>
+        <circle id="target" fill="none" stroke="red" visibility="hidden"/>
+      </svg>
+    </div>
+  </div>
+  <svg id="reticle" viewBox="-24 -24 48 48">
+    <path d="M-23 0H-4M4 0H23M0-23V-4M0 4V23" stroke="black" stroke-width="3.5"/>
+    <path d="M-22 0H-5M5 0H22M0-22V-5M0 5V22" stroke="white" stroke-width="1.5"/>
+  </svg>
+  <div id="place">
+    <button id="placeMortar" type="button" aria-label="Place mortar">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#3f3">
+        <path d="M13 7L35 41" stroke-width="8"/>
+        <path d="M24 24L10 42" stroke-width="3.5"/>
+      </svg>
+    </button>
+    <button id="placeTarget" type="button" aria-label="Place target">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#f33" stroke-width="3.5">
+        <circle cx="24" cy="24" r="14"/>
+        <path d="M24 3V18M24 30V45M3 24H18M30 24H45"/>
+      </svg>
+    </button>
+  </div>
+  <aside id="panel">
+    <button id="closePanel" type="button"><span class="desktop-only">Back &rarr;</span><span class="mobile-only">&larr; Back</span></button>
+      <div class="option" data-key="ui">
+        <div class="title"><span>UI scale</span><span class="value"></span></div>
+        <div class="slider">
+          <button type="button" class="less" aria-label="UI scale: decrease">&lt;</button>
+          <input type="range" aria-label="UI scale">
+          <button type="button" class="more" aria-label="UI scale: increase">&gt;</button>
+        </div>
+      </div>
+      <div class="option" data-key="cursor">
+        <div class="title"><span>Cursor scale</span><span class="value"></span></div>
+        <div class="slider">
+          <button type="button" class="less" aria-label="Cursor scale: decrease">&lt;</button>
+          <input type="range" aria-label="Cursor scale">
+          <button type="button" class="more" aria-label="Cursor scale: increase">&gt;</button>
+        </div>
+      </div>
+      <div class="option" data-key="marker">
+        <div class="title"><span>Marker scale</span><span class="value"></span></div>
+        <div class="slider">
+          <button type="button" class="less" aria-label="Marker scale: decrease">&lt;</button>
+          <input type="range" aria-label="Marker scale">
+          <button type="button" class="more" aria-label="Marker scale: increase">&gt;</button>
+        </div>
+      </div>
+      <label class="check"><input id="showRange" type="checkbox" checked> Show mortar range</label>
+      <div class="option" data-key="rangeWidth">
+        <div class="title"><span>Range line width</span><span class="value"></span></div>
+        <div class="slider">
+          <button type="button" class="less" aria-label="Range line width: decrease">&lt;</button>
+          <input type="range" aria-label="Range line width">
+          <button type="button" class="more" aria-label="Range line width: increase">&gt;</button>
+        </div>
+      </div>
+      <label class="check"><input id="showLine" type="checkbox" checked> Show line to target</label>
+      <div class="option" data-key="lineWidth">
+        <div class="title"><span>Target line width</span><span class="value"></span></div>
+        <div class="slider">
+          <button type="button" class="less" aria-label="Target line width: decrease">&lt;</button>
+          <input type="range" aria-label="Target line width">
+          <button type="button" class="more" aria-label="Target line width: increase">&gt;</button>
+        </div>
+      </div>
+      <label class="check"><input id="roundResults" type="checkbox"> Round results</label>
+  </aside>
+  </div>
+</div>
+
+<!-- Help page: empty for now. It covers the viewer, so the selected map and markers are kept. -->
+<div id="help" class="page" hidden>
+  <button class="back" type="button">Back</button>
+</div>
+
+<script>
+"use strict";
+
+// ---------- ZIP ----------
+// Only the central directory is read up front; files are unpacked when a map is selected.
+
+const bytes = async (blob, start, length) =>
+  new DataView(await blob.slice(start, start + length).arrayBuffer());
+const u64 = (view, pos) => Number(view.getBigUint64(pos, true));
+
+async function readZipIndex(file) {
+  const tailStart = Math.max(0, file.size - 65557);
+  const tail = await bytes(file, tailStart, file.size - tailStart);
+  let end = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) {
+    if (tail.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw new Error("This is not a ZIP archive.");
+
+  let count = tail.getUint16(end + 10, true);
+  let size = tail.getUint32(end + 12, true);
+  let offset = tail.getUint32(end + 16, true);
+
+  if (count === 0xffff || size === 0xffffffff || offset === 0xffffffff) {   // ZIP64
+    const locator = await bytes(file, tailStart + end - 20, 20);
+    if (locator.getUint32(0, true) !== 0x07064b50) throw new Error("Damaged ZIP64 archive.");
+    const record = await bytes(file, u64(locator, 8), 56);
+    count = u64(record, 32);
+    size = u64(record, 40);
+    offset = u64(record, 48);
+  }
+
+  const dir = await bytes(file, offset, size);
+  const decoder = new TextDecoder();
+  const entries = [];
+  let p = 0;
+  for (let i = 0; i < count; i++) {
+    if (dir.getUint32(p, true) !== 0x02014b50) throw new Error("Damaged ZIP directory.");
+    const entry = {
+      method: dir.getUint16(p + 10, true),
+      packed: dir.getUint32(p + 20, true),
+      unpacked: dir.getUint32(p + 24, true),
+      offset: dir.getUint32(p + 42, true)
+    };
+    const nameLen = dir.getUint16(p + 28, true);
+    const extraLen = dir.getUint16(p + 30, true);
+    const commentLen = dir.getUint16(p + 32, true);
+    entry.name = decoder.decode(new Uint8Array(dir.buffer, p + 46, nameLen)).replace(/\\/g, "/");
+
+    let x = p + 46 + nameLen;
+    const extraEnd = x + extraLen;
+    while (x + 4 <= extraEnd) {
+      const id = dir.getUint16(x, true), len = dir.getUint16(x + 2, true);
+      if (id === 1) {
+        let q = x + 4;
+        for (const key of ["unpacked", "packed", "offset"]) {
+          if (entry[key] === 0xffffffff) { entry[key] = u64(dir, q); q += 8; }
+        }
+      }
+      x += 4 + len;
+    }
+    entries.push(entry);
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+
+async function extract(file, entry) {
+  const header = await bytes(file, entry.offset, 30);
+  const start = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+  const data = file.slice(start, start + entry.packed);
+  if (entry.method === 0) return data.arrayBuffer();
+  if (entry.method === 8) {
+    if (!window.DecompressionStream) throw new Error("This browser is too old to unpack the archive. Please update it.");
+    const stream = data.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer();
+  }
+  throw new Error("Unsupported ZIP compression method " + entry.method +
+    (entry.method === 9 ? " (Deflate64). Repack the archive with 7-Zip using Deflate." : "."));
+}
+
+// A map is any folder (at any depth) with the picture, terrain.con and a heightmap,
+// either unpacked (.raw) or in its own nested ZIP (.zip).
+const REQUIRED = ["ingamemap.webp", "terrain.con"];
+const HEIGHTMAP = "heightmapprimary.raw";
+const HEIGHTMAP_ZIP = "heightmapprimary.zip";
+const WANTED = [...REQUIRED, HEIGHTMAP, HEIGHTMAP_ZIP];
+
+function buildMapIndex(entries) {
+  const folders = new Map();
+  for (const entry of entries) {
+    const slash = entry.name.lastIndexOf("/");
+    if (slash < 0) continue;
+    const fileName = entry.name.slice(slash + 1).toLowerCase();
+    if (!WANTED.includes(fileName)) continue;
+    const path = entry.name.slice(0, slash);
+    if (!folders.has(path)) folders.set(path, {});
+    folders.get(path)[fileName] = entry;
+  }
+  const maps = [];
+  for (const [path, files] of folders) {
+    const missing = REQUIRED.filter(n => !files[n]);
+    if (!files[HEIGHTMAP] && !files[HEIGHTMAP_ZIP]) missing.push(HEIGHTMAP + " or " + HEIGHTMAP_ZIP);
+    if (missing.length) {
+      console.warn("Map " + path + " was skipped, missing: " + missing.join(", "));
+      continue;
+    }
+    maps.push({ name: path.slice(path.lastIndexOf("/") + 1), path, files });
+  }
+  return maps.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// ---------- Interface and ballistics ----------
+
+// meta.json is one file for the whole archive: { "version": 1, "rawFormat": "uint8" | "uint16" }.
+// If it is missing or damaged, the heightmaps are read as uint16.
+async function readSampleBytes(file, entries) {
+  const depth = e => e.name.split("/").length;
+  const meta = entries
+    .filter(e => e.name.slice(e.name.lastIndexOf("/") + 1).toLowerCase() === "meta.json")
+    .sort((a, b) => depth(a) - depth(b))[0];        // the one closest to the archive root
+  if (!meta) return 2;
+  try {
+    const data = await extract(file, meta);
+    const head = new Uint8Array(data, 0, Math.min(2, data.byteLength));
+    const encoding = head[0] === 0xff && head[1] === 0xfe ? "utf-16le" : "utf-8";   // PowerShell may save UTF-16
+    const format = JSON.parse(new TextDecoder(encoding).decode(data)).rawFormat;
+    if (format === "uint8") return 1;
+    if (format !== "uint16") console.warn("meta.json: unknown rawFormat " + format + ", using uint16");
+  } catch (e) {
+    console.warn("meta.json cannot be read, using uint16: " + e.message);
+  }
+  return 2;
+}
+
+const $ = id => document.getElementById(id);
+let archive = null, maps = [], current = null;
+let primary = null, secondary = null;   // points as fractions of the map (0..1)
+let loadToken = 0, imageUrl = null;
+let sampleBytes = 2;   // bytes per height sample, set by meta.json: 2 = uint16, 1 = uint8
+
+// Mobile mode: touch screen without hover. "?mobile=1" or "?mobile=0" in the address forces it.
+const mobileQuery = window.matchMedia("(hover: none) and (pointer: coarse)");
+const forced = new URLSearchParams(location.search).get("mobile");
+const isMobile = () => forced === null ? mobileQuery.matches : forced === "1";
+document.documentElement.classList.toggle("mobile", isMobile());
+
+// The result line is a list of unbreakable "name: value" blocks
+function setInfo(parts, className = "") {
+  $("info").replaceChildren(...parts.map(text => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    span.className = className;
+    return span;
+  }));
+  $("info").title = parts.join(" ");
+}
+
+$("choose").onclick = () => $("file").click();
+
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("status").textContent = "Reading archive…";
+  try {
+    const entries = await readZipIndex(file);
+    const found = buildMapIndex(entries);
+    if (!found.length) throw new Error("No maps found: each folder needs " + REQUIRED.join(", ") +
+      " and " + HEIGHTMAP + " or " + HEIGHTMAP_ZIP);
+    sampleBytes = await readSampleBytes(file, entries);
+    archive = file;
+    maps = found;
+    const select = $("maps");
+    select.replaceChildren(new Option("", ""));
+    const names = maps.map(m => m.name);
+    maps.forEach((m, i) => {
+      const duplicate = names.indexOf(m.name) !== names.lastIndexOf(m.name);
+      select.add(new Option(duplicate ? m.path : m.name, i));
+    });
+    $("start").hidden = true;
+    $("viewer").hidden = false;
+  } catch (e) {
+    $("status").textContent = e.message;
+  }
+  $("file").value = "";
+};
+
+function parseScale(text) {
+  let scale = null;
+  for (const line of text.split("\n")) {
+    if (!line.includes("terrain.primaryWorldScale")) continue;
+    const values = line.match(/[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?/g);
+    if (values && values.length === 3) {
+      const [x, z, y] = values.map(Number);
+      scale = { x, y, z };
+    }
+  }
+  return scale;
+}
+
+// The unpacked file wins; otherwise it is taken out of the nested ZIP with the same reader
+async function extractHeightmap(source, files) {
+  if (files[HEIGHTMAP]) return extract(source, files[HEIGHTMAP]);
+  try {
+    const nested = new Blob([await extract(source, files[HEIGHTMAP_ZIP])]);
+    const entry = (await readZipIndex(nested))
+      .find(e => e.name.slice(e.name.lastIndexOf("/") + 1).toLowerCase() === HEIGHTMAP);
+    if (!entry) throw new Error(HEIGHTMAP + " is not inside.");
+    return await extract(nested, entry);
+  } catch (e) {
+    throw new Error(HEIGHTMAP_ZIP + ": " + e.message);
+  }
+}
+
+async function loadMap(map) {
+  const source = archive, bytesPer = sampleBytes;   // another archive cannot slip in between the steps
+  const [image, heights, con] = await Promise.all([
+    extract(source, map.files["ingamemap.webp"]),
+    extractHeightmap(source, map.files),
+    extract(source, map.files["terrain.con"])
+  ]);
+
+  const scale = parseScale(new TextDecoder().decode(con));
+  if (!scale) throw new Error("terrain.primaryWorldScale not found in terrain.con");
+  // Special case from the Python script: only this map has its own scale
+  const falklands = map.name.toLowerCase() === "the_falklands";
+  if (falklands) { scale.x = 90; scale.y = 90; }
+
+  // A broken heightmap does not block the map: all heights are treated as zero.
+  // The size is still needed for the map scale, so it is estimated from the file length
+  // (as the Python script does); 1025 is assumed if the file is practically empty.
+  let size = Math.sqrt(heights.byteLength / bytesPer);
+  const flat = !(Number.isInteger(size) && size >= 2);
+  if (flat) {
+    console.warn(map.name + ": bad heightmapprimary.raw (" + heights.byteLength + " bytes), using zero heights");
+    if (size < 2 && !falklands) size = 1025;
+    if (size < 1) throw new Error("heightmapprimary.raw is empty, the map scale is unknown");
+  }
+  return {
+    name: map.name,
+    image: new Blob([image], { type: "image/webp" }),
+    heights: flat ? null : new DataView(heights),
+    bytesPer,
+    size,
+    scaleX: scale.x * size >= 0.01 ? scale.x * size : 1,
+    scaleY: scale.y * size >= 0.01 ? scale.y * size : 1,
+    mulZ: scale.z > 0 ? scale.z : 0.003
+  };
+}
+
+$("maps").onchange = async () => {
+  const token = ++loadToken;
+  const value = $("maps").value;
+  current = primary = secondary = null;
+  $("square").hidden = true;
+  $("reticle").classList.remove("on");
+  setInfo([]);
+  $("left").hidden = value !== "";
+  draw();
+  if (value === "") return;
+
+  setInfo(["Loading…"], "msg");
+  try {
+    const map = await loadMap(maps[value]);
+    if (token !== loadToken) return;          // another map was selected meanwhile
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = URL.createObjectURL(map.image);
+    $("minimap").src = imageUrl;
+    await $("minimap").decode();
+    if (token !== loadToken) return;
+    current = map;
+    $("square").hidden = false;
+    $("reticle").classList.add("on");
+    resetView();
+  } catch (e) {
+    if (token === loadToken) setInfo(["Error: " + e.message], "msg");
+  }
+};
+
+// ---------- View: zoom ----------
+
+const MAX_ZOOM = 10;
+const KEEP_VISIBLE = 60;                     // px of the map that free panning always leaves on screen
+let zoom = 1, viewX = 0, viewY = 0;          // map top-left corner inside the stage, px
+let stageW = 0, stageH = 0, baseSide = 0;    // stage size and map side at zoom 1
+let pointer = null;                          // last mouse position over the stage
+
+function measure() {
+  stageW = $("stage").clientWidth;
+  stageH = $("stage").clientHeight;
+  baseSide = Math.min(stageW, stageH);
+}
+
+function centerView() {
+  zoom = 1;
+  viewX = (stageW - baseSide) / 2;
+  viewY = (stageH - baseSide) / 2;
+}
+
+function applyView() {
+  const side = baseSide * zoom;
+  if (isMobile()) {
+    viewX = Math.min(stageW - KEEP_VISIBLE, Math.max(KEEP_VISIBLE - side, viewX));
+    viewY = Math.min(stageH - KEEP_VISIBLE, Math.max(KEEP_VISIBLE - side, viewY));
+  }
+  Object.assign($("square").style, {
+    width: side + "px", height: side + "px", left: viewX + "px", top: viewY + "px"
+  });
+  draw();
+}
+
+function resetView() {
+  measure();
+  centerView();
+  applyView();
+}
+
+// Keep the zoom level and the point in the middle of the stage when the window is resized
+function resizeView() {
+  const oldW = stageW, oldH = stageH, oldSide = baseSide;
+  measure();
+  if (!oldSide || (zoom === 1 && !isMobile())) {
+    centerView();
+  } else {
+    const ratio = baseSide / oldSide;
+    viewX = stageW / 2 + (viewX - oldW / 2) * ratio;
+    viewY = stageH / 2 + (viewY - oldH / 2) * ratio;
+  }
+  applyView();
+}
+
+function isOverMap(position) {
+  if (!current || !position || document.querySelector(".page:not([hidden])")) return false;
+  const box = $("square").getBoundingClientRect();
+  const stage = $("stage").getBoundingClientRect();
+  const { x, y } = position;
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom &&
+         x >= stage.left && x <= stage.right && y >= stage.top && y <= stage.bottom;
+}
+
+// Zoom so that the map point under the cursor stays where it is
+function zoomAt(position, factor) {
+  const next = Math.min(MAX_ZOOM, Math.max(1, zoom * factor));
+  if (next === zoom) return;
+  const stage = $("stage").getBoundingClientRect();
+  const cx = position.x - stage.left, cy = position.y - stage.top;
+  const ratio = next / zoom;
+  viewX = cx - (cx - viewX) * ratio;
+  viewY = cy - (cy - viewY) * ratio;
+  zoom = next;
+  if (zoom < 1.001 && !isMobile()) centerView();   // desktop: fully zoomed out, center the map again
+  applyView();
+}
+
+// Convert a map point to game coordinates (same as mouse_to_pos in the Python script)
+function toWorld(point) {
+  const { size, scaleX, scaleY, mulZ, heights, bytesPer } = current;
+  const tx = point.u - 0.5, ty = point.v - 0.5;
+  if (Math.abs(tx) > 0.5 || Math.abs(ty) > 0.5) return null;
+  // Flat map: there is nothing to look up, every point of the picture is valid
+  if (!heights) return { x: tx * scaleX, y: ty * scaleY, z: 0 };
+  const ix = Math.trunc(tx * size + size / 2);
+  const iy = size - Math.trunc(ty * size + size / 2);   // the Y axis is mirrored
+  if (ix < 0 || ix >= size || iy < 0 || iy >= size) return null;
+  return {
+    x: tx * scaleX,
+    y: ty * scaleY,
+    z: (bytesPer === 1
+      ? heights.getUint8(iy * size + ix)
+      : heights.getUint16((iy * size + ix) * 2, true)) * mulZ
+  };
+}
+
+// Z-Offset: empty means 0, anything that is not a number gives null and marks the field
+function readOffset() {
+  const text = $("offset").value.trim().replace(",", ".");
+  const value = Number(text);          // Number("") is 0
+  const valid = text === "-" || Number.isFinite(value);   // a lone "-" is still being typed
+  $("offset").classList.toggle("invalid", !valid);
+  $("offset").title = valid ? "" : "Enter a number, for example 15 or -7.5";
+  return !valid ? null : (text === "-" ? 0 : value);
+}
+
+// Shown values are cut to whole numbers, or rounded to the nearest step if "Round results" is on
+const shown = (value, step) =>
+  $("roundResults").checked ? Math.round(value / step) * step : Math.trunc(value);
+
+function draw() {
+  const offset = readOffset();
+  const side = $("square").clientWidth;
+  const a = current && primary ? toWorld(primary) : null;
+  const b = current && secondary ? toWorld(secondary) : null;
+  for (const [id, point, world] of [["source", primary, a], ["target", secondary, b]]) {
+    const circle = $(id);
+    circle.setAttribute("visibility", world ? "visible" : "hidden");
+    if (world) {
+      circle.setAttribute("cx", point.u * side);
+      circle.setAttribute("cy", point.v * side);
+    }
+  }
+  drawRange(a);
+  drawLine(a, b);
+  if (!current) return;
+  const warning = current.heights ? "" : "(NO HEIGHT DATA)";
+  if (!a || !b) { setInfo(warning ? [warning] : []); return; }
+
+  let angle = 180 - Math.atan2(secondary.u - primary.u, secondary.v - primary.v) * 180 / Math.PI;
+  if (angle >= 360) angle -= 360;
+
+  const dx = b.x - a.x, dy = b.y - a.y;
+  let dz = b.z - a.z;
+  const distH = Math.hypot(dx, dy);
+  const dist = Math.hypot(dx, dy, dz);
+
+  dz += offset ?? 0;
+
+  const v2 = MUZZLE_VELOCITY * MUZZLE_VELOCITY, g = GRAVITY, MILS_PER_DEGREE = 17.7889;
+  const root = v2 * v2 - g * (g * distH * distH + 2 * dz * v2);
+  let traj;
+  // With a bad offset no elevation is shown: it could be taken for a corrected one
+  if (offset === null) traj = "check Height Offset";
+  else if (root < 0) traj = "Out of range";
+  else if (distH === 0) traj = "Shoot straight up";
+  else traj = shown(Math.atan((v2 + Math.sqrt(root)) / (g * distH)) * 180 / Math.PI * MILS_PER_DEGREE, 5);
+
+  const mobile = isMobile();
+  const parts = [
+    `${mobile ? "Deflect." : "Deflection"}: ${Math.trunc(angle)}`,
+    `Range: ${shown(dist, 10)}`,
+    `${mobile ? "B. Elevation" : "Barrel Elevation"}: ${traj}`,
+    `Height: ${offset === null ? "?" : shown(dz, 10)}`
+  ];
+  if (warning) parts.push(warning);
+  setInfo(mobile ? parts : parts.map((text, i) => i < parts.length - 1 ? text + "," : text));
+}
+
+// ---------- Overlay: mortar range and line to target ----------
+
+const MUZZLE_VELOCITY = 121.306, GRAVITY = 9.81;
+const MAX_RANGE = MUZZLE_VELOCITY * MUZZLE_VELOCITY / GRAVITY;   // 1500 m on flat ground
+const MAX_ARROWS = 5;                                            // arrow heads at MAX_RANGE
+
+// Dashed circle around the mortar. An ellipse, because the map scale may differ per axis.
+function drawRange(mortar) {
+  const group = $("range");
+  const visible = mortar !== null && $("showRange").checked;
+  group.setAttribute("visibility", visible ? "visible" : "hidden");
+  if (!visible) return;
+
+  const side = $("square").clientWidth, unit = windowUnit();
+  const width = 1.5 * unit * scales.rangeWidth, edge = Math.max(1, unit);
+  const dash = 9 * unit, gap = 7 * unit;
+  const [black, white] = group.children;
+  for (const ellipse of [black, white]) {
+    ellipse.setAttribute("cx", primary.u * side);
+    ellipse.setAttribute("cy", primary.v * side);
+    ellipse.setAttribute("rx", MAX_RANGE / current.scaleX * side);
+    ellipse.setAttribute("ry", MAX_RANGE / current.scaleY * side);
+  }
+  white.setAttribute("stroke-width", width);
+  white.setAttribute("stroke-dasharray", `${dash} ${gap}`);
+  // The black dashes are longer and wider than the white ones, which gives the outline
+  black.setAttribute("stroke-width", width + 2 * edge);
+  black.setAttribute("stroke-dasharray", `${dash + 2 * edge} ${gap - 2 * edge}`);
+  black.setAttribute("stroke-dashoffset", edge);
+}
+
+// Solid line from the mortar to the target with arrow heads along it
+function drawLine(mortar, target) {
+  const group = $("line");
+  group.setAttribute("visibility", "hidden");
+  if (!mortar || !target || !$("showLine").checked) return;
+
+  const side = $("square").clientWidth, unit = windowUnit();
+  const x1 = primary.u * side, y1 = primary.v * side;
+  const x2 = secondary.u * side, y2 = secondary.v * side;
+  const full = Math.hypot(x2 - x1, y2 - y1);
+  const margin = 2.5 * 5 * unit * scales.marker;      // 2.5 marker radii from each centre
+  const length = full - 2 * margin;
+  if (length <= 0) return;                            // the markers are too close
+
+  const dx = (x2 - x1) / full, dy = (y2 - y1) / full;
+  const point = (along, across = 0) =>
+    `${x1 + dx * (margin + along) - dy * across} ${y1 + dy * (margin + along) + dx * across}`;
+
+  const width = 2 * unit * scales.lineWidth, edge = Math.max(1, unit);
+  const headLength = Math.min(length, 3 * width + 6 * unit);
+  const headHalf = headLength * 0.5;
+
+  const distance = Math.hypot(target.x - mortar.x, target.y - mortar.y);
+  const count = Math.min(MAX_ARROWS, Math.max(1, Math.round(MAX_ARROWS * distance / MAX_RANGE)));
+
+  let heads = "";
+  for (let i = 1; i <= count; i++) {
+    const start = length * i / (count + 1) - headLength / 2;
+    heads += `M${point(start + headLength)}L${point(start, headHalf)}L${point(start, -headHalf)}Z`;
+  }
+  const body = `M${point(0)}L${point(length)}`;
+
+  // Black layer first (line and heads), white layer on top: one shared outline
+  const outline = group.querySelector(".outline");
+  outline.setAttribute("d", body);
+  outline.setAttribute("stroke-width", width + 2 * edge);
+  outline.setAttribute("stroke-linecap", "square");
+  const border = group.querySelector(".border");
+  border.setAttribute("d", heads);
+  border.setAttribute("stroke-width", 2 * edge);
+  group.querySelector(".body").setAttribute("d", body);
+  group.querySelector(".body").setAttribute("stroke-width", width);
+  group.querySelector(".heads").setAttribute("d", heads);
+  group.setAttribute("visibility", "visible");
+}
+
+function place(event) {
+  const box = $("square").getBoundingClientRect();
+  return { u: (event.clientX - box.left) / box.width, v: (event.clientY - box.top) / box.height };
+}
+
+// In mobile mode a tap on the map does nothing: markers are placed only with the buttons
+$("square").addEventListener("click", e => { if (!isMobile()) { primary = place(e); draw(); } });
+$("square").addEventListener("contextmenu", e => {
+  e.preventDefault();
+  if (!isMobile()) { secondary = place(e); draw(); }
+});
+$("offset").addEventListener("input", draw);
+$("helpButton").onclick = () => { $("help").hidden = false; };
+$("settings").onclick = () => { $("panel").classList.toggle("open"); };
+$("closePanel").onclick = () => { $("panel").classList.remove("open"); };
+for (const button of document.querySelectorAll(".back")) {
+  button.onclick = () => { button.parentElement.hidden = true; };
+}
+new ResizeObserver(() => { if (current) resizeView(); }).observe($("stage"));
+
+$("stage").addEventListener("mousemove", e => { pointer = { x: e.clientX, y: e.clientY }; });
+$("stage").addEventListener("mouseleave", () => { pointer = null; });
+
+$("stage").addEventListener("wheel", e => {
+  const position = { x: e.clientX, y: e.clientY };
+  if (!isOverMap(position)) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1;   // lines / pages to pixels
+  zoomAt(position, Math.exp(-e.deltaY * unit * 0.002));
+}, { passive: false });
+
+document.addEventListener("keydown", e => {
+  if (e.code !== "NumpadAdd" && e.code !== "NumpadSubtract") return;
+  if (!isOverMap(pointer)) return;   // otherwise the key works as usual, e.g. in the offset field
+  e.preventDefault();
+  zoomAt(pointer, e.code === "NumpadAdd" ? 1.25 : 0.8);
+});
+
+// ---------- Touch: marker buttons, pan and pinch ----------
+
+// The map point under the central crosshair, or null if the crosshair is outside the map
+function centerPoint() {
+  if (!current) return null;
+  const side = baseSide * zoom;
+  const point = { u: (stageW / 2 - viewX) / side, v: (stageH / 2 - viewY) / side };
+  return toWorld(point) ? point : null;
+}
+
+// pointerdown, not click: the browser may drop the click of a quick tap made right after a drag
+$("placeMortar").addEventListener("pointerdown", () => { const p = centerPoint(); if (p) { primary = p; draw(); } });
+$("placeTarget").addEventListener("pointerdown", () => { const p = centerPoint(); if (p) { secondary = p; draw(); } });
+
+const touches = new Map();   // pointerId -> last position
+
+$("stage").addEventListener("pointerdown", e => {
+  if (!isMobile() || !current) return;
+  $("offset").blur();
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { $("stage").setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+});
+
+$("stage").addEventListener("pointermove", e => {
+  if (!touches.has(e.pointerId) || !current) return;
+  const before = [...touches.values()].slice(0, 2);
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const after = [...touches.values()].slice(0, 2);
+  const middle = p => ({ x: (p[0].x + p[p.length - 1].x) / 2, y: (p[0].y + p[p.length - 1].y) / 2 });
+  const from = middle(before), to = middle(after);
+  if (after.length === 2) {
+    const spread = p => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    if (spread(before) > 0) zoomAt(from, spread(after) / spread(before));
+  }
+  viewX += to.x - from.x;
+  viewY += to.y - from.y;
+  applyView();
+});
+
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  $("stage").addEventListener(type, e => touches.delete(e.pointerId));
+}
+
+$("sign").onclick = () => {
+  const text = $("offset").value.trim();
+  $("offset").value = text.startsWith("-") ? text.slice(1) : "-" + text;
+  draw();
+};
+$("offset").addEventListener("keydown", e => { if (e.key === "Enter") $("offset").blur(); });
+
+// ---------- Scales: cursor, markers, UI ----------
+
+// Sizes at scale 1.0 are defined for a window whose shorter side is REFERENCE px
+// and grow or shrink together with the window.
+const REFERENCE = 900;
+const LIMITS = {
+  ui:     { min: 0.8, max: 1.8 },
+  cursor: { min: 0.5, max: 2.5 },
+  marker: { min: 0.5, max: 3.0 },
+  rangeWidth: { min: 0.5, max: 3.0, step: 0.25 },
+  lineWidth:  { min: 0.5, max: 3.0, step: 0.25 }
+};
+const stepOf = key => LIMITS[key].step || 0.1;
+const format = (key, value) => value.toFixed(stepOf(key) === 0.25 ? 2 : 1);
+const CHECKBOXES = ["showRange", "showLine", "roundResults"];
+const STORAGE_KEY = "artilleryMapScales";
+const scales = { ui: 1, cursor: 1, marker: 1, rangeWidth: 1, lineWidth: 1 };
+
+const clampScale = (key, value) => {
+  const limited = between(LIMITS[key].min, value, maxOf(key));
+  return Math.round(Math.round(limited / stepOf(key)) * stepOf(key) * 100) / 100;
+};
+
+const between = (min, value, max) => Math.min(max, Math.max(min, value));
+// The screen diagonal does not change when the on-screen keyboard opens or the phone is rotated
+const screenDiagonal = () => Math.hypot(window.screen.width, window.screen.height);
+
+// Base size of markers, lines and the crosshair
+const windowUnit = () => isMobile()
+  ? between(1, screenDiagonal() / 800, 1.6)
+  : Math.min(window.innerWidth, window.innerHeight) / REFERENCE;
+
+// The UI on a phone has less room, so its scale has a lower limit there
+const maxOf = key => key === "ui" && isMobile() ? 1.4 : LIMITS[key].max;
+
+function updateCursor() {
+  // Browsers ignore cursor images larger than 128 px. An odd size gives an exact centre pixel.
+  let size = Math.round(31 * windowUnit() * scales.cursor);
+  size = Math.min(127, Math.max(11, size | 1));
+  const c = size / 2, hot = (size - 1) / 2;
+  const white = Math.max(1, Math.round(size / 31));
+  const path = `M${c} 0V${size}M0 ${c}H${size}`;
+  const inner = `M${c} 1V${size - 1}M1 ${c}H${size - 1}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
+    `<path d="${path}" stroke="black" stroke-width="${white + 2}"/>` +
+    `<path d="${inner}" stroke="white" stroke-width="${white}"/></svg>`;
+  $("square").style.cursor = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hot} ${hot}, crosshair`;
+}
+
+function updateMarkers() {
+  const k = windowUnit() * scales.marker;
+  for (const id of ["source", "target"]) {
+    $(id).setAttribute("r", 5 * k);
+    $(id).setAttribute("stroke-width", 3 * k);
+  }
+}
+
+function applyScales() {
+  const uiBase = isMobile() ? between(1, screenDiagonal() / 900, 1.3) : 1;
+  const ui = isMobile() ? Math.min(1.5, uiBase * Math.min(scales.ui, maxOf("ui"))) : scales.ui;
+  document.documentElement.style.setProperty("--ui", ui);
+  $("reticle").style.width = $("reticle").style.height = 48 * windowUnit() * scales.cursor + "px";
+  updateCursor();
+  updateMarkers();
+  for (const option of document.querySelectorAll(".option")) {
+    const key = option.dataset.key, value = scales[key];
+    option.querySelector(".value").textContent = format(key, value);
+    option.querySelector("input").max = maxOf(key);
+    option.querySelector("input").value = value;
+    option.querySelector(".less").disabled = value <= LIMITS[key].min;
+    option.querySelector(".more").disabled = value >= maxOf(key);
+  }
+  draw();
+}
+
+function save() {
+  const checks = Object.fromEntries(CHECKBOXES.map(id => [id, $(id).checked]));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...scales, ...checks })); } catch (e) { /* storage unavailable */ }
+}
+
+function setScale(key, value) {
+  scales[key] = clampScale(key, value);
+  applyScales();
+  save();
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  for (const key in scales) {
+    if (Number.isFinite(saved[key])) scales[key] = clampScale(key, saved[key]);
+  }
+  for (const id of CHECKBOXES) {
+    if (typeof saved[id] === "boolean") $(id).checked = saved[id];
+  }
+} catch (e) { /* keep defaults */ }
+
+for (const id of CHECKBOXES) $(id).onchange = () => { draw(); save(); };
+
+for (const option of document.querySelectorAll(".option")) {
+  const key = option.dataset.key, input = option.querySelector("input");
+  Object.assign(input, { min: LIMITS[key].min, max: LIMITS[key].max, step: stepOf(key) });
+  // While the UI slider is dragged the panel itself would resize under the mouse,
+  // so the UI scale is applied on release; the other two are applied immediately.
+  input.addEventListener(key === "ui" ? "change" : "input", () => setScale(key, Number(input.value)));
+  if (key === "ui") {
+    input.addEventListener("input", () => {
+      option.querySelector(".value").textContent = format(key, Number(input.value));
+    });
+  }
+  option.querySelector(".less").onclick = () => setScale(key, scales[key] - stepOf(key));
+  option.querySelector(".more").onclick = () => setScale(key, scales[key] + stepOf(key));
+}
+
+window.addEventListener("resize", applyScales);
+mobileQuery.addEventListener("change", () => {
+  document.documentElement.classList.toggle("mobile", isMobile());
+  applyScales();
+});
+applyScales();
+</script>
+</body>
+</html>
