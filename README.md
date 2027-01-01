@@ -6,6 +6,7 @@ Mortar calculator for Project Reality: BF2. Works in a desktop or mobile browser
 ## How to use
 1. Download a map archive from the [Releases](../../releases) page.
 2. Open the page and select the archive.
+**Android:** after downloading, find the ZIP file in the **Downloads** folder.
 3. Choose a map, then place the mortar and the target.
 
 ## Offline use and modification
