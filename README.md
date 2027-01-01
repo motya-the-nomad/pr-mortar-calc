@@ -4,7 +4,7 @@ Mortar calculator for Project Reality: BF2. Works in a desktop or mobile browser
 **Open online:** https://motya-the-nomad.github.io/pr-mortar-calc/
 
 ## How to use
-Download a map archive from the [Releases](../../releases) page.
+1. Download a map archive from the [Releases](../../releases) page.
 2. Open the page and select the archive.
 3. Choose a map, then place the mortar and the target.
 
