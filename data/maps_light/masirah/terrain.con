@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.64/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/masirah/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/masirah/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/masirah/Colormaps/tx"
+terrain.lightmapBaseName "Levels/masirah/Lightmaps/tx"
+terrain.farSideTiling 5/3
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.219608/0.258824/0.266667
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/masirah/terraindata.raw
+endIf
+

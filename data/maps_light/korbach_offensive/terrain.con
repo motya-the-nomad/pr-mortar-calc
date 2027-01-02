@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.64/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/korbach_offensive/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/korbach_offensive/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/korbach_offensive/Colormaps/tx"
+terrain.lightmapBaseName "Levels/korbach_offensive/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/korbach_offensive/terraindata.raw
+endIf
+

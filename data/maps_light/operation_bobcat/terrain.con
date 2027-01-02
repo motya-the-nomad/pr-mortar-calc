@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.64/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/operation_bobcat/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/operation_bobcat/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/operation_bobcat/Colormaps/tx"
+terrain.lightmapBaseName "Levels/operation_bobcat/Lightmaps/tx"
+terrain.farSideTiling 10/8
+terrain.farTopTilingHi 32
+terrain.farTopTilingLow 32
+terrain.farYOffset 2
+terrain.terrainWaterColor 0.34902/0.482353/0.54902
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/operation_bobcat/terraindata.raw
+endIf
+

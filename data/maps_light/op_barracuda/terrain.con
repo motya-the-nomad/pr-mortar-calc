@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 2/2/2
+terrain.secondaryWorldScale 8/0.640625/8
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/op_barracuda/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/op_barracuda/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/op_barracuda/Colormaps/tx"
+terrain.lightmapBaseName "Levels/op_barracuda/Lightmaps/tx"
+terrain.farSideTiling 8/6
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.25098/0.239216/0.192157
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/op_barracuda/terraindata.raw
+endIf
+

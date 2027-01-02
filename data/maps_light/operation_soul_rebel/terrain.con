@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.390625/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/operation_soul_rebel/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/operation_soul_rebel/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/operation_soul_rebel/Colormaps/tx"
+terrain.lightmapBaseName "Levels/operation_soul_rebel/Lightmaps/tx"
+terrain.farSideTiling 8/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.113725/0.686275/0.788235
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/operation_soul_rebel/terraindata.raw
+endIf
+

@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 2/2/2
+terrain.secondaryWorldScale 8/0.64/8
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/Operation_Falcon/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/Operation_Falcon/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/Operation_Falcon/Colormaps/tx"
+terrain.lightmapBaseName "Levels/Operation_Falcon/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/operation_falcon/terraindata.raw
+endIf
+

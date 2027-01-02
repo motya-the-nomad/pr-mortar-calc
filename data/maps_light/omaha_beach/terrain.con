@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 2/2/2
+terrain.secondaryWorldScale 8/0.64/8
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/omaha_beach/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/omaha_beach/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/omaha_beach/Colormaps/tx"
+terrain.lightmapBaseName "Levels/omaha_beach/Lightmaps/tx"
+terrain.farSideTiling 5/3
+terrain.farTopTilingHi 6
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.196078/0.203922/0.227451
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/omaha_beach/terraindata.raw
+endIf
+

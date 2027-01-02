@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.976563/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/pavlovsk_bay/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/pavlovsk_bay/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/pavlovsk_bay/Colormaps/tx"
+terrain.lightmapBaseName "Levels/pavlovsk_bay/Lightmaps/tx"
+terrain.farSideTiling 5/2
+terrain.farTopTilingHi 20
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/pavlovsk_bay/terraindata.raw
+endIf
+

@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/2.73438/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/kunar_province/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/kunar_province/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/kunar_province/Colormaps/tx"
+terrain.lightmapBaseName "Levels/kunar_province/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/kunar_province/terraindata.raw
+endIf
+
