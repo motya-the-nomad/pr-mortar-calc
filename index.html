@@ -150,7 +150,7 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
   .mobile .icon { padding: 8px; }
   .mobile #sign { padding: 0; border: 2px outset #fff; border-radius: 0; background: #ece9d8; color: #000; }
 
-  .mobile #panel { left: 0; right: auto; transform: translateX(-100%); border-left: 0; border-right: 2px solid #222; z-index: 3; }
+  .mobile #panel { z-index: 3; }
   .mobile #panel.open { transform: none; }
   .mobile #panel button { min-height: 44px; }
   .mobile #panel .slider button { width: 44px; height: 44px; }
@@ -255,7 +255,7 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
     </button>
   </div>
   <aside id="panel">
-    <button id="closePanel" type="button"><span class="desktop-only">Back &rarr;</span><span class="mobile-only">&larr; Back</span></button>
+    <button id="closePanel" type="button">Back &rarr;</button>
       <div class="option" data-key="ui">
         <div class="title"><span>UI scale</span><span class="value"></span></div>
         <div class="slider">
