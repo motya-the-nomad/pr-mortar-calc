@@ -58,8 +58,11 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
     align-items: center; justify-content: center; gap: 16px;
     background: #2b2b2b; color: #ddd;
   }
-  #start button { font-size: 18px; padding: 12px 32px; cursor: pointer; }
+  #start { padding: 16px; text-align: center; }
+  #start button { font-size: 18px; padding: 12px 32px; width: 280px; max-width: 100%; cursor: pointer; }
+  #start button:disabled { cursor: default; }
   #status { min-height: 1.3em; color: #f0a0a0; }
+  #info button { margin-left: .4em; cursor: pointer; }
 
   #viewer { height: 100%; display: flex; flex-direction: column; background: #808080; }
   #bar {
@@ -175,6 +178,7 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
 
 <div id="start">
   <div>please select map archive</div>
+  <button id="online" type="button">Load maps online</button>
   <button id="choose" type="button">Select file</button>
   <input id="file" type="file" accept=".zip,application/zip" hidden>
   <div id="status"></div>
@@ -415,7 +419,7 @@ function buildMapIndex(entries) {
 
 // ---------- Interface and ballistics ----------
 
-// meta.json is one file for the whole archive: { "version": 1, "rawFormat": "uint8" | "uint16" }.
+// Local archive only. meta.json is one file for the whole archive: { "version": 1, "rawFormat": "uint8" | "uint16" }.
 // If it is missing or damaged, the heightmaps are read as uint16.
 async function readSampleBytes(file, entries) {
   const depth = e => e.name.split("/").length;
@@ -440,7 +444,7 @@ const $ = id => document.getElementById(id);
 let archive = null, maps = [], current = null;
 let primary = null, secondary = null;   // points as fractions of the map (0..1)
 let loadToken = 0, imageUrl = null;
-let sampleBytes = 2;   // bytes per height sample, set by meta.json: 2 = uint16, 1 = uint8
+let sampleBytes = 2;   // bytes per height sample: 2 = uint16, 1 = uint8 (from meta.json or index.json)
 
 // Mobile mode: touch screen without hover. "?mobile=1" or "?mobile=0" in the address forces it.
 const mobileQuery = window.matchMedia("(hover: none) and (pointer: coarse)");
@@ -461,9 +465,82 @@ function setInfo(parts, className = "") {
 
 $("choose").onclick = () => $("file").click();
 
+function setBusy(busy) {
+  $("online").disabled = $("choose").disabled = busy;
+}
+
+function openViewer(found) {
+  maps = found;
+  const select = $("maps");
+  select.replaceChildren(new Option("", ""));
+  const names = maps.map(m => m.name);
+  maps.forEach((m, i) => {
+    const duplicate = names.indexOf(m.name) !== names.lastIndexOf(m.name);
+    select.add(new Option(duplicate ? m.path : m.name, i));
+  });
+  $("status").textContent = "";
+  $("start").hidden = true;
+  $("viewer").hidden = false;
+}
+
+// ---------- Online maps (files next to the page, e.g. on GitHub Pages) ----------
+
+const INDEX_URL = "./data/maps_light/index.json";
+// A page opened from disk is not allowed to fetch its neighbours
+if (location.protocol === "file:") $("online").hidden = true;
+
+// "/data//maps_light/adak/" -> "./data/maps_light/adak"
+const toUrl = path => "./" + path.split("/")
+  .filter(part => part && part !== ".")
+  .map(encodeURIComponent)
+  .join("/");
+
+// Returns the response body; the error text names the file and the reason
+async function download(url, type) {
+  const name = url.slice(url.lastIndexOf("/") + 1);
+  let response;
+  try {
+    response = await fetch(url);
+    if (response.ok) return await response[type]();
+  } catch (e) {
+    throw new Error(name + " (network error)");
+  }
+  throw new Error(name + " (" + response.status + ")");
+}
+
+async function loadIndex() {
+  const text = await download(INDEX_URL, "text");
+  let index;
+  try { index = JSON.parse(text.replace(/^\uFEFF/, "")); } catch (e) { index = null; }
+  const valid = index && Array.isArray(index.maps) && index.maps.length &&
+    index.maps.every(m => m && typeof m.name === "string" && typeof m.path === "string");
+  if (!valid) throw new Error("Invalid index.json");
+  return {
+    sampleBytes: index.rawFormat === "uint8" ? 1 : 2,
+    maps: index.maps
+      .map(m => ({ name: m.name, path: m.path, url: toUrl(m.path) }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  };
+}
+
+$("online").onclick = async () => {
+  setBusy(true);
+  $("status").textContent = "Loading map list…";
+  try {
+    const index = await loadIndex();
+    sampleBytes = index.sampleBytes;
+    openViewer(index.maps);
+  } catch (e) {
+    $("status").textContent = e.message === "Invalid index.json" ? e.message
+      : "Index load failed: " + e.message;
+  }
+  setBusy(false);
+};
+
 $("file").onchange = async () => {
   const file = $("file").files[0];
   if (!file) return;
+  setBusy(true);
   $("status").textContent = "Reading archive…";
   try {
     const entries = await readZipIndex(file);
@@ -472,20 +549,12 @@ $("file").onchange = async () => {
       " and " + HEIGHTMAP + " or " + HEIGHTMAP_ZIP);
     sampleBytes = await readSampleBytes(file, entries);
     archive = file;
-    maps = found;
-    const select = $("maps");
-    select.replaceChildren(new Option("", ""));
-    const names = maps.map(m => m.name);
-    maps.forEach((m, i) => {
-      const duplicate = names.indexOf(m.name) !== names.lastIndexOf(m.name);
-      select.add(new Option(duplicate ? m.path : m.name, i));
-    });
-    $("start").hidden = true;
-    $("viewer").hidden = false;
+    openViewer(found);
   } catch (e) {
     $("status").textContent = e.message;
   }
   $("file").value = "";
+  setBusy(false);
 };
 
 function parseScale(text) {
@@ -501,29 +570,49 @@ function parseScale(text) {
   return scale;
 }
 
-// The unpacked file wins; otherwise it is taken out of the nested ZIP with the same reader
+// Takes heightmapprimary.raw out of the nested ZIP with the same reader as the main archive
+async function unzipHeightmap(data) {
+  const nested = new Blob([data]);
+  const entry = (await readZipIndex(nested))
+    .find(e => e.name.slice(e.name.lastIndexOf("/") + 1).toLowerCase() === HEIGHTMAP);
+  if (!entry) throw new Error(HEIGHTMAP + " is not inside.");
+  return extract(nested, entry);
+}
+
+// The unpacked file wins; otherwise it is taken out of heightmapprimary.zip
 async function extractHeightmap(source, files) {
   if (files[HEIGHTMAP]) return extract(source, files[HEIGHTMAP]);
   try {
-    const nested = new Blob([await extract(source, files[HEIGHTMAP_ZIP])]);
-    const entry = (await readZipIndex(nested))
-      .find(e => e.name.slice(e.name.lastIndexOf("/") + 1).toLowerCase() === HEIGHTMAP);
-    if (!entry) throw new Error(HEIGHTMAP + " is not inside.");
-    return await extract(nested, entry);
+    return await unzipHeightmap(await extract(source, files[HEIGHTMAP_ZIP]));
   } catch (e) {
     throw new Error(HEIGHTMAP_ZIP + ": " + e.message);
   }
 }
 
-async function loadMap(map) {
-  const source = archive, bytesPer = sampleBytes;   // another archive cannot slip in between the steps
-  const [image, heights, con] = await Promise.all([
+// Both readers return [picture, heightmap, terrain.con]
+function readLocalFiles(map) {
+  const source = archive;   // another archive cannot slip in between the steps
+  return Promise.all([
     extract(source, map.files["ingamemap.webp"]),
     extractHeightmap(source, map.files),
-    extract(source, map.files["terrain.con"])
+    extract(source, map.files["terrain.con"]).then(data => new TextDecoder().decode(data))
   ]);
+}
 
-  const scale = parseScale(new TextDecoder().decode(con));
+function readOnlineFiles(map) {
+  return Promise.all([
+    download(map.url + "/ingamemap.webp", "blob"),
+    download(map.url + "/" + HEIGHTMAP_ZIP, "arrayBuffer").then(data =>
+      unzipHeightmap(data).catch(e => { throw new Error(HEIGHTMAP_ZIP + ": " + e.message); })),
+    download(map.url + "/terrain.con", "text")
+  ]);
+}
+
+async function loadMap(map) {
+  const bytesPer = sampleBytes;
+  const [image, heights, con] = await (map.url ? readOnlineFiles(map) : readLocalFiles(map));
+
+  const scale = parseScale(con);
   if (!scale) throw new Error("terrain.primaryWorldScale not found in terrain.con");
   // Special case from the Python script: only this map has its own scale
   const falklands = map.name.toLowerCase() === "the_falklands";
@@ -551,7 +640,7 @@ async function loadMap(map) {
   };
 }
 
-$("maps").onchange = async () => {
+async function selectMap() {
   const token = ++loadToken;
   const value = $("maps").value;
   current = primary = secondary = null;
@@ -576,9 +665,18 @@ $("maps").onchange = async () => {
     $("reticle").classList.add("on");
     resetView();
   } catch (e) {
-    if (token === loadToken) setInfo(["Error: " + e.message], "msg");
+    if (token !== loadToken) return;
+    setInfo(["Map load failed: " + e.message], "msg");
+    // Choosing the same item again fires no event, so a button is needed
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.onclick = selectMap;
+    $("info").append(retry);
   }
-};
+}
+
+$("maps").onchange = selectMap;
 
 // ---------- View: zoom ----------
 
