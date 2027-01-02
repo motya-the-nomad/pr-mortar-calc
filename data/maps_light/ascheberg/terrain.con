@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.64/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/ascheberg/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/ascheberg/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/ascheberg/Colormaps/tx"
+terrain.lightmapBaseName "Levels/ascheberg/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.305882/0.333333/0.184314
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/ascheberg/terraindata.raw
+endIf
+

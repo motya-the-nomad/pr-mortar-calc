@@ -1,0 +1,27 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.976563/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/black_gold/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/black_gold/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/black_gold/Colormaps/tx"
+terrain.lightmapBaseName "Levels/black_gold/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 10
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.454902/0.345098/0.270588
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/black_gold/terraindata.raw
+endIf
+
+terrainCuller.setUseStitchedLods 0
+terrainCuller.baseCellSize 256
+

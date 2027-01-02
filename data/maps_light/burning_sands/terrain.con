@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.234375/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/burning_sands/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/burning_sands/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/burning_sands/Colormaps/tx"
+terrain.lightmapBaseName "Levels/burning_sands/Lightmaps/tx"
+terrain.farSideTiling 2/1
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 10
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.537255/0.423529/0.313726
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/burning_sands/terraindata.raw
+endIf
+

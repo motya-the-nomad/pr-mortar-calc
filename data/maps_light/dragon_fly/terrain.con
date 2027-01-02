@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 2/2/2
+terrain.secondaryWorldScale 8/0.64/8
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/dragon_fly/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/dragon_fly/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/dragon_fly/Colormaps/tx"
+terrain.lightmapBaseName "Levels/dragon_fly/Lightmaps/tx"
+terrain.farSideTiling 6/3
+terrain.farTopTilingHi 32
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/dragon_fly/terraindata.raw
+endIf
+

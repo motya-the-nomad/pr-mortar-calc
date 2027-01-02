@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/1.36719/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/hades_peak/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/hades_peak/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/hades_peak/Colormaps/tx"
+terrain.lightmapBaseName "Levels/hades_peak/Lightmaps/tx"
+terrain.farSideTiling 4/2
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/hades_peak/terraindata.raw
+endIf
+
