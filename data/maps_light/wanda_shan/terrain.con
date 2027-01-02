@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.390625/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/wanda_shan/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/wanda_shan/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/wanda_shan/Colormaps/tx"
+terrain.lightmapBaseName "Levels/wanda_shan/Lightmaps/tx"
+terrain.farSideTiling 4/2
+terrain.farTopTilingHi 32
+terrain.farTopTilingLow 8
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/wanda_shan/terraindata.raw
+endIf
+

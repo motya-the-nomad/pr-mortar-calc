@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 512/2/512
+terrain.secondaryWorldScale 512/0.64/512
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/the_falklands/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/the_falklands/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/the_falklands/Colormaps/tx"
+terrain.lightmapBaseName "Levels/the_falklands/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/the_falklands/terraindata.raw
+endIf
+

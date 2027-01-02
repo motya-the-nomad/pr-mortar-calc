@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.64/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/road_to_damascus/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/road_to_damascus/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/road_to_damascus/Colormaps/tx"
+terrain.lightmapBaseName "Levels/road_to_damascus/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/road_to_damascus/terraindata.raw
+endIf
+

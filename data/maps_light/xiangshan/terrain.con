@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/0.46875/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/xiangshan/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/xiangshan/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/xiangshan/Colormaps/tx"
+terrain.lightmapBaseName "Levels/xiangshan/Lightmaps/tx"
+terrain.farSideTiling 4/4
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.078431/0.082353/0.086275
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/xiangshan/terraindata.raw
+endIf
+

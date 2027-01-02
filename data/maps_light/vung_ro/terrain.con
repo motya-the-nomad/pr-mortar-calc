@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 32/0.976563/32
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/vung_ro/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/vung_ro/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/vung_ro/Colormaps/tx"
+terrain.lightmapBaseName "Levels/vung_ro/Lightmaps/tx"
+terrain.farSideTiling 2/2
+terrain.farTopTilingHi 16
+terrain.farTopTilingLow 32
+terrain.farYOffset 0
+terrain.terrainWaterColor 0.172549/0.227451/0.227451
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/vung_ro/terraindata.raw
+endIf
+
