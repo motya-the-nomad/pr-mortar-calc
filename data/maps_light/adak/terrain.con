@@ -1,0 +1,24 @@
+if v_arg1 == BF2Editor
+terrain.create TerrainEditable
+terrain.patchSize 128
+terrain.subdividePatches 1
+terrain.primaryWorldScale 4/2/4
+terrain.secondaryWorldScale 16/1.17188/16
+terrain.patchColormapSize 512
+terrain.lowDetailmapSize 512
+terrain.detailmapBaseName "Levels/adak/Detailmaps/tx"
+terrain.lowDetailmapBaseName "Levels/adak/LowDetailmaps/tx"
+terrain.colormapBaseName "Levels/adak/Colormaps/tx"
+terrain.lightmapBaseName "Levels/adak/Lightmaps/tx"
+terrain.farSideTiling 12/4
+terrain.farTopTilingHi 8
+terrain.farTopTilingLow 4
+terrain.farYOffset 0
+terrain.terrainWaterColor 0/0/0
+terrain.init
+
+else
+terrain.create Terrain
+terrain.load Levels/adak/terraindata.raw
+endIf
+
