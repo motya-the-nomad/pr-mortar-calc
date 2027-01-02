@@ -52,8 +52,6 @@ You can edit `index.html` in any text editor.
 
 - **Cannot find the file on Android:** look in the **Downloads** folder.
 - **"This is not a ZIP archive" or "No maps found":** download a map pack from Releases, not "Source code".
-- **The archive does not open:** update your browser.
-- **The old version of the page is shown:** press `Ctrl+F5`.
 
 ## Credits
 
