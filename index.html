@@ -62,6 +62,8 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
   #start button { font-size: 18px; padding: 12px 32px; width: 280px; max-width: 100%; cursor: pointer; }
   #start button:disabled { cursor: default; }
   #status { min-height: 1.3em; color: #f0a0a0; }
+  #prompt { font-size: 18px; }
+  #previousName { display: block; font-size: 12px; color: #555; overflow-wrap: anywhere; }
   #info button { margin-left: .4em; cursor: pointer; }
 
   #viewer { height: 100%; display: flex; flex-direction: column; background: #808080; }
@@ -177,9 +179,10 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
 <body>
 
 <div id="start">
-  <div>please select map archive</div>
+  <div id="prompt">Please choose operating mode</div>
   <button id="online" type="button">Load maps online</button>
-  <button id="choose" type="button">Select file</button>
+  <button id="previous" type="button" hidden>Use previous map pack<small id="previousName"></small></button>
+  <button id="choose" type="button">Select local map pack</button>
   <input id="file" type="file" accept=".zip,application/zip" hidden>
   <div id="status"></div>
 </div>
@@ -295,7 +298,7 @@ This page: free to use, copy, and tweak as you like, AS IS (no warranty).
           <button type="button" class="more" aria-label="Target line width: increase">&gt;</button>
         </div>
       </div>
-      <label class="check"><input id="roundResults" type="checkbox"> Round results</label>
+      <label class="check"><input id="roundResults" type="checkbox" checked> Round results</label>
   </aside>
   </div>
 </div>
@@ -463,10 +466,8 @@ function setInfo(parts, className = "") {
   $("info").title = parts.join(" ");
 }
 
-$("choose").onclick = () => $("file").click();
-
 function setBusy(busy) {
-  $("online").disabled = $("choose").disabled = busy;
+  $("online").disabled = $("choose").disabled = $("previous").disabled = busy;
 }
 
 function openViewer(found) {
@@ -537,11 +538,13 @@ $("online").onclick = async () => {
   setBusy(false);
 };
 
-$("file").onchange = async () => {
-  const file = $("file").files[0];
-  if (!file) return;
+// ---------- Local map pack ----------
+
+// Reads a ZIP and opens the viewer; returns false and shows the reason if it cannot
+async function openArchive(file) {
   setBusy(true);
   $("status").textContent = "Reading archive…";
+  let opened = false;
   try {
     const entries = await readZipIndex(file);
     const found = buildMapIndex(entries);
@@ -550,11 +553,100 @@ $("file").onchange = async () => {
     sampleBytes = await readSampleBytes(file, entries);
     archive = file;
     openViewer(found);
+    opened = true;
   } catch (e) {
     $("status").textContent = e.message;
   }
-  $("file").value = "";
   setBusy(false);
+  return opened;
+}
+
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (file) await openArchive(file);
+  $("file").value = "";
+};
+
+// Chrome and Edge can keep a "handle" of a picked file between visits. It is not the path:
+// the page never sees that. Other browsers only have the ordinary file dialog.
+const canRemember = "showOpenFilePicker" in window && "indexedDB" in window;
+let previousHandle = null;
+
+// A one-record storage for the handle (localStorage can hold only text)
+function handleStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("artilleryMap", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("files");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const transaction = open.result.transaction("files", mode);
+      const request = action(transaction.objectStore("files"));
+      transaction.oncomplete = () => { open.result.close(); resolve(request.result); };
+      transaction.onabort = () => { open.result.close(); reject(transaction.error); };
+    };
+  });
+}
+
+function showPrevious(handle) {
+  previousHandle = handle;
+  $("previousName").textContent = handle.name;
+  $("previous").hidden = false;
+}
+
+if (canRemember) {
+  handleStore("readonly", store => store.get("mapPack"))
+    .then(handle => { if (handle && !previousHandle) showPrevious(handle); })
+    .catch(e => console.warn("Cannot read the remembered file: " + e.message));
+}
+
+$("choose").onclick = async () => {
+  if (!canRemember) { $("file").click(); return; }
+  let handle;
+  try {
+    [handle] = await window.showOpenFilePicker({
+      types: [{ description: "Map pack (ZIP)", accept: { "application/zip": [".zip"] } }]
+    });
+  } catch (e) {
+    if (e.name !== "AbortError") $("file").click();   // AbortError = the dialog was cancelled
+    return;
+  }
+  let file;
+  try {
+    file = await handle.getFile();
+  } catch (e) {
+    $("status").textContent = "Cannot read the file: " + e.message;
+    return;
+  }
+  if (!await openArchive(file)) return;   // only a working pack is remembered
+  showPrevious(handle);
+  try {
+    await handleStore("readwrite", store => store.put(handle, "mapPack"));
+  } catch (e) {
+    console.warn("Cannot remember the file: " + e.message);
+  }
+};
+
+$("previous").onclick = async () => {
+  setBusy(true);
+  $("status").textContent = "";
+  let file;
+  try {
+    // After a restart the browser asks the user to allow reading the file again
+    const options = { mode: "read" };
+    if (await previousHandle.queryPermission(options) !== "granted" &&
+        await previousHandle.requestPermission(options) !== "granted") {
+      throw new Error("denied");
+    }
+    file = await previousHandle.getFile();
+  } catch (e) {
+    $("status").textContent =
+      e.name === "NotFoundError" ? "File not found: it was moved, renamed or deleted. Select the map pack again." :
+      e.message === "denied" ? "Access to the file was not allowed." :
+      "Cannot open the previous map pack. Select it again.";
+    setBusy(false);
+    return;
+  }
+  await openArchive(file);
 };
 
 function parseScale(text) {
@@ -1077,7 +1169,7 @@ function applyScales() {
 
 function save() {
   const checks = Object.fromEntries(CHECKBOXES.map(id => [id, $(id).checked]));
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...scales, ...checks })); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...scales, ...checks, version: 2 })); } catch (e) { /* storage unavailable */ }
 }
 
 function setScale(key, value) {
@@ -1092,6 +1184,8 @@ try {
     if (Number.isFinite(saved[key])) scales[key] = clampScale(key, saved[key]);
   }
   for (const id of CHECKBOXES) {
+    // Older saves hold "off" for rounding only because it was the default then
+    if (id === "roundResults" && saved.version !== 2) continue;
     if (typeof saved[id] === "boolean") $(id).checked = saved[id];
   }
 } catch (e) { /* keep defaults */ }
