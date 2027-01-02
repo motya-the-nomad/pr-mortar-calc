@@ -1,0 +1,249 @@
+{
+  "rawFormat": "uint8",
+  "maps": [
+    {
+      "name": "adak",
+      "path": "maps_light/adak"
+    },
+    {
+      "name": "albasrah_2",
+      "path": "maps_light/albasrah_2"
+    },
+    {
+      "name": "ascheberg",
+      "path": "maps_light/ascheberg"
+    },
+    {
+      "name": "assault_on_grozny",
+      "path": "maps_light/assault_on_grozny"
+    },
+    {
+      "name": "bamyan",
+      "path": "maps_light/bamyan"
+    },
+    {
+      "name": "battle_of_ia_drang",
+      "path": "maps_light/battle_of_ia_drang"
+    },
+    {
+      "name": "beirut",
+      "path": "maps_light/beirut"
+    },
+    {
+      "name": "black_gold",
+      "path": "maps_light/black_gold"
+    },
+    {
+      "name": "burning_sands",
+      "path": "maps_light/burning_sands"
+    },
+    {
+      "name": "charlies_point",
+      "path": "maps_light/charlies_point"
+    },
+    {
+      "name": "donbas",
+      "path": "maps_light/donbas"
+    },
+    {
+      "name": "dovre",
+      "path": "maps_light/dovre"
+    },
+    {
+      "name": "dovre_winter",
+      "path": "maps_light/dovre_winter"
+    },
+    {
+      "name": "dragon_fly",
+      "path": "maps_light/dragon_fly"
+    },
+    {
+      "name": "fools_road",
+      "path": "maps_light/fools_road"
+    },
+    {
+      "name": "goose_green",
+      "path": "maps_light/goose_green"
+    },
+    {
+      "name": "hades_peak",
+      "path": "maps_light/hades_peak"
+    },
+    {
+      "name": "icebreaker",
+      "path": "maps_light/icebreaker"
+    },
+    {
+      "name": "iron_ridge",
+      "path": "maps_light/iron_ridge"
+    },
+    {
+      "name": "kafar_halab",
+      "path": "maps_light/kafar_halab"
+    },
+    {
+      "name": "karbala",
+      "path": "maps_light/karbala"
+    },
+    {
+      "name": "kashan_desert",
+      "path": "maps_light/kashan_desert"
+    },
+    {
+      "name": "khamisiyah",
+      "path": "maps_light/khamisiyah"
+    },
+    {
+      "name": "kokan",
+      "path": "maps_light/kokan"
+    },
+    {
+      "name": "korbach_offensive",
+      "path": "maps_light/korbach_offensive"
+    },
+    {
+      "name": "kozelsk",
+      "path": "maps_light/kozelsk"
+    },
+    {
+      "name": "krivaja_valley",
+      "path": "maps_light/krivaja_valley"
+    },
+    {
+      "name": "kunar_province",
+      "path": "maps_light/kunar_province"
+    },
+    {
+      "name": "lashkar_valley",
+      "path": "maps_light/lashkar_valley"
+    },
+    {
+      "name": "masirah",
+      "path": "maps_light/masirah"
+    },
+    {
+      "name": "musa_qala",
+      "path": "maps_light/musa_qala"
+    },
+    {
+      "name": "muttrah_city_2",
+      "path": "maps_light/muttrah_city_2"
+    },
+    {
+      "name": "nuijamaa",
+      "path": "maps_light/nuijamaa"
+    },
+    {
+      "name": "omaha_beach",
+      "path": "maps_light/omaha_beach"
+    },
+    {
+      "name": "op_barracuda",
+      "path": "maps_light/op_barracuda"
+    },
+    {
+      "name": "operation_bobcat",
+      "path": "maps_light/operation_bobcat"
+    },
+    {
+      "name": "operation_falcon",
+      "path": "maps_light/operation_falcon"
+    },
+    {
+      "name": "operation_marlin",
+      "path": "maps_light/operation_marlin"
+    },
+    {
+      "name": "operation_soul_rebel",
+      "path": "maps_light/operation_soul_rebel"
+    },
+    {
+      "name": "operation_thunder",
+      "path": "maps_light/operation_thunder"
+    },
+    {
+      "name": "outpost",
+      "path": "maps_light/outpost"
+    },
+    {
+      "name": "pavlovsk_bay",
+      "path": "maps_light/pavlovsk_bay"
+    },
+    {
+      "name": "ramiel",
+      "path": "maps_light/ramiel"
+    },
+    {
+      "name": "ras_el_masri_2",
+      "path": "maps_light/ras_el_masri_2"
+    },
+    {
+      "name": "road_to_damascus",
+      "path": "maps_light/road_to_damascus"
+    },
+    {
+      "name": "route",
+      "path": "maps_light/route"
+    },
+    {
+      "name": "saaremaa",
+      "path": "maps_light/saaremaa"
+    },
+    {
+      "name": "sahel",
+      "path": "maps_light/sahel"
+    },
+    {
+      "name": "sbeneh_outskirts",
+      "path": "maps_light/sbeneh_outskirts"
+    },
+    {
+      "name": "shahadah",
+      "path": "maps_light/shahadah"
+    },
+    {
+      "name": "shijiavalley",
+      "path": "maps_light/shijiavalley"
+    },
+    {
+      "name": "silent_eagle",
+      "path": "maps_light/silent_eagle"
+    },
+    {
+      "name": "talbisah",
+      "path": "maps_light/talbisah"
+    },
+    {
+      "name": "the_falklands",
+      "path": "maps_light/the_falklands"
+    },
+    {
+      "name": "ulyanovsk",
+      "path": "maps_light/ulyanovsk"
+    },
+    {
+      "name": "vadso_city",
+      "path": "maps_light/vadso_city"
+    },
+    {
+      "name": "vung_ro",
+      "path": "maps_light/vung_ro"
+    },
+    {
+      "name": "wanda_shan",
+      "path": "maps_light/wanda_shan"
+    },
+    {
+      "name": "xiangshan",
+      "path": "maps_light/xiangshan"
+    },
+    {
+      "name": "yamalia",
+      "path": "maps_light/yamalia"
+    },
+    {
+      "name": "zakho",
+      "path": "maps_light/zakho"
+    }
+  ]
+}
